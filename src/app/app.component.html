@@ -4,9 +4,9 @@
     @if (!isAdmin) {
       <form class="admin-login" (submit)="$event.preventDefault(); login()">
         <label for="admin-email">Email address</label>
-        <input id="admin-email" type="email" name="email" required autocomplete="username" [(ngModel)]="loginEmail">
+        <input id="admin-email" type="email" name="email" required autocomplete="username" [value]="loginEmail" (input)="loginEmail = $any($event.target).value">
         <label for="admin-password">Password</label>
-        <input id="admin-password" type="password" name="password" required autocomplete="current-password" [(ngModel)]="loginPassword">
+        <input id="admin-password" type="password" name="password" required autocomplete="current-password" [value]="loginPassword" (input)="loginPassword = $any($event.target).value">
         @if (loginError) { <p class="form-error" role="alert">{{ loginError }}</p> }
         <button type="submit">Sign in</button>
       </form>
