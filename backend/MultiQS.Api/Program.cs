@@ -105,12 +105,12 @@ app.MapGet("/api/publications/{slug}/image", (string slug) =>
 {
     var folder = Path.Combine(publicationRoot, SafeSlug(slug));
     var itemPath = Path.Combine(folder, "publication.json");
-    if (!File.Exists(itemPath)) return Results.NotFound();
+    if (!File.Exists(itemPath)) return (IResult)Results.NotFound();
     var item = JsonSerializer.Deserialize<Publication>(File.ReadAllText(itemPath), jsonOptions);
-    if (string.IsNullOrWhiteSpace(item?.ImageFile)) return Results.NotFound();
+    if (string.IsNullOrWhiteSpace(item?.ImageFile)) return (IResult)Results.NotFound();
     var imagePath = Path.Combine(folder, Path.GetFileName(item.ImageFile));
-    if (!File.Exists(imagePath)) return Results.NotFound();
-    return Results.File(imagePath);
+    if (!File.Exists(imagePath)) return (IResult)Results.NotFound();
+    return (IResult)Results.File(imagePath);
 });
 app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, HttpContext context, IAntiforgery antiforgery) =>
 {
@@ -147,7 +147,7 @@ app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, 
 app.Run();
 
 record LoginRequest(string? Email, string? Password);
-record AdminUser(string Email, string PasswordHash);
+public sealed class AdminUser { public string Email { get; set; } = ""; public string PasswordHash { get; set; } = ""; }
 record Publication
 {
     public string Id { get; set; } = "";
