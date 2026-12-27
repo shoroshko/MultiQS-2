@@ -1,0 +1,87 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="hero" id="top">
+  <div class="hero-brand">
+    <img class="brand-logo quantera-logo" src="assets/images/logo-Quantera.png" alt="Quantera">
+    <span class="brand-divider" aria-hidden="true"></span>
+    <img class="brand-logo multiqs-logo" src="assets/images/logo-MultiQS.png" alt="MultiQS">
+  </div>
+  <h1>Super-resolved multi-parameter quantum sensing<br class="desktop-break"> with arrays of diamond nanoneedles – MultiQS</h1>
+</header>
+
+<nav class="main-nav" aria-label="Main navigation">
+  <button class="menu-toggle" type="button" [attr.aria-expanded]="menuOpen" aria-controls="primary-menu" (click)="menuOpen = !menuOpen">☰ <span>Menu</span></button>
+  <div id="primary-menu" class="nav-links" [class.open]="menuOpen">
+    <a href="#objectives" (click)="menuOpen = false">Objectives</a>
+    <a href="#partners" (click)="menuOpen = false">Partners</a>
+    <a href="#publications" (click)="menuOpen = false">Publications</a>
+    <a href="#contact" (click)="menuOpen = false">Contact information</a>
+  </div>
+</nav>
+
+<main id="main">
+  <section class="section objectives-section" id="objectives">
+    <h2><span class="section-icon" aria-hidden="true">◎</span>Objectives</h2>
+    <div class="project-intro">
+      <div class="intro-image" role="img" aria-label="Diamond nanoneedle arrays (image placeholder)"></div>
+      <div class="intro-copy">
+        <h3>Super-resolved multi-parameter quantum sensing with arrays of diamond nanoneedles</h3>
+        <p>Every living cell depends on a delicate balance of physical and chemical conditions, such as temperature, acidity (pH), electrical activity, magnetic fields, and reactive molecules. Changes in these conditions can reveal how cells function, adapt, or become diseased. However, current technologies cannot measure several of these signals at the same time, with high precision, inside living cells, and without disturbing their natural behaviour.</p>
+        <p>The MultiQS project aims to overcome this challenge by developing a new generation of quantum sensors based on diamond. These sensors use tiny defects in diamond crystals that are extremely sensitive to their surroundings. Unlike previous approaches that relied on individual sensing needles, MultiQS will create ordered arrays of nanoscale diamond needles on a chip. This design enables stable measurements, precise calibration, and highly detailed mapping of multiple cellular signals simultaneously.</p>
+        <p>The technology will allow researchers to monitor temperature, magnetic and electric fields, pH, and reactive oxygen species in living cells in real time and at an unprecedented scale. This will help scientists better understand diseases such as cancer, neurodegenerative disorders, and cardiovascular conditions.</p>
+      </div>
+    </div>
+    <div class="objective-grid">
+      @for (objective of objectives; track objective.id) {
+        <article class="objective-card"><div class="objective-card-title"><span>◇</span><strong>{{ objective.id }}</strong></div><p>{{ objective.text }}</p></article>
+      }
+    </div>
+  </section>
+
+  <section class="section partners-section" id="partners">
+    <h2><span class="section-icon" aria-hidden="true">♧</span>Partners</h2>
+    <div class="partners-layout">
+      <div class="map-panel">
+        <div class="map-placeholder" role="img" aria-label="Map of Europe highlighting Finland, Germany, Lithuania and Czechia">
+          <span class="map-country finland">Finland</span><span class="map-country lithuania">Lithuania</span><span class="map-country germany">Germany</span><span class="map-country czechia">Czechia</span>
+        </div>
+        <ul class="map-alternative"><li>Finland</li><li>Germany</li><li>Lithuania</li><li>Czechia</li></ul>
+      </div>
+      <div class="partner-list">
+        @for (partner of partners; track partner.acronym) {
+          <article class="partner-card">
+            <div class="partner-logo-wrap"><img [src]="partner.logo" [alt]="partner.university + ' logo'"></div>
+            <div class="partner-details"><a [href]="partner.url" target="_blank" rel="noopener noreferrer" class="partner-acronym">{{ partner.acronym }} ↗</a><strong>{{ partner.person }}</strong><span>{{ partner.role }}</span><span>{{ partner.country }}</span></div>
+            <img class="partner-photo" [src]="partner.image" [alt]="partner.person">
+            <div class="partner-funding"><span>Funding organisation</span><strong>Grant No. 000000</strong></div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section publications-section" id="publications">
+    <h2><span class="section-icon" aria-hidden="true">▤</span>Publications</h2>
+    <div class="publication-grid">
+      @for (publication of publications; track publication.url) {
+        <article class="publication-card">
+          <img [src]="publication.image" [alt]="'Illustration for ' + publication.title">
+          <div class="publication-content"><a [href]="publication.url" target="_blank" rel="noopener noreferrer">{{ publication.title }} ↗</a><p>{{ publication.summary }}</p></div>
+        </article>
+      }
+    </div>
+    <button class="all-publications" type="button">View all publications (5) <span aria-hidden="true">→</span></button>
+  </section>
+
+  <section class="section contact-section" id="contact">
+    <h2><span class="section-icon" aria-hidden="true">✉</span>Contact information</h2>
+    <div class="contact-content">
+      <div class="coordinator"><div class="coordinator-photo" role="img" aria-label="Fedor Jelezko portrait placeholder"></div><div><strong>Fedor Jelezko</strong><span>Project coordinator</span></div></div>
+      <div class="contact-details"><a href="mailto:fedor.jelezko@uni-ulm.de">✉ &nbsp; fedor.jelezko&#64;uni-ulm.de</a><a href="tel:+497315023750">⌕ &nbsp; +49 7315023750</a><span>⌖ &nbsp; Albert-Einstein-Allee 11, 89081 Ulm, Germany</span></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <a href="/legal">Legal notice and privacy</a><span aria-hidden="true">|</span><button type="button">Cookie settings</button><span aria-hidden="true">|</span><a class="admin-link" href="/admin">♙ Admin</a>
+</footer>
