@@ -134,6 +134,19 @@ app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, 
         var ext = Path.GetExtension(image.FileName).ToLowerInvariant();
         if (!AllowedImageExtensions.Contains(ext) || image.Length > MaxImageBytes)
             return Results.BadRequest(new { message = "Image must be JPG, PNG or WebP and no larger than 5 MB." });
+        await using (var probe = image.OpenReadStream())
+        {
+            var header = new byte[12];
+            var read = await probe.ReadAsync(header);
+            var valid = ext switch
+            {
+                ".jpg" or ".jpeg" => read >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+                ".png" => read >= 8 && header.Take(8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }),
+                ".webp" => read >= 12 && System.Text.Encoding.ASCII.GetString(header, 0, 4) == "RIFF" && System.Text.Encoding.ASCII.GetString(header, 8, 4) == "WEBP",
+                _ => false
+            };
+            if (!valid) return Results.BadRequest(new { message = "The uploaded file content does not match its image type." });
+        }
         Directory.CreateDirectory(folder);
         var imageName = "image" + ext;
         await using var stream = File.Create(Path.Combine(folder, imageName));
