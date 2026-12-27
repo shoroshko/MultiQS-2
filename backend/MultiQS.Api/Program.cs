@@ -1,0 +1,161 @@
+using System.Security.Claims;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+
+var builder = WebApplication.CreateBuilder(args);
+var publicationRoot = builder.Configuration["Publications:Path"]
+    ?? Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "../../publications"));
+Directory.CreateDirectory(publicationRoot);
+
+builder.Services.AddCors(options => options.AddPolicy("frontend", policy =>
+    policy.WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ??
+        ["http://localhost:4200", "https://localhost:4200"])
+      .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+builder.Services.AddDistributedMemoryCache();
+builder.Services.AddSession(options =>
+{
+    options.Cookie.Name = "__Host-MultiQS.Admin";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+});
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+    options.Cookie.Name = "__Host-MultiQS.Csrf";
+    options.Cookie.HttpOnly = false;
+    options.Cookie.SameSite = SameSiteMode.Strict;
+    options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+        ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+});
+builder.Services.AddRateLimiter(options =>
+{
+    options.AddFixedWindowLimiter("login", limiter =>
+    {
+        limiter.PermitLimit = 5;
+        limiter.Window = TimeSpan.FromMinutes(5);
+        limiter.QueueLimit = 0;
+    });
+});
+builder.Services.AddSingleton<IPasswordHasher<string>, PasswordHasher<string>>();
+var app = builder.Build();
+app.UseCors("frontend");
+app.UseSession();
+app.UseRateLimiter();
+
+var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
+string SafeSlug(string slug) => Regex.IsMatch(slug, "^[a-z0-9-]{1,80}$") ? slug : throw new BadHttpRequestException("Invalid publication id.");
+bool IsAdmin(HttpContext context) => !string.IsNullOrWhiteSpace(context.Session.GetString("AdminEmail"));
+async Task RequireCsrf(HttpContext context, IAntiforgery antiforgery)
+{
+    if (!await antiforgery.IsRequestValidAsync(context)) throw new BadHttpRequestException("Invalid CSRF token.", 400);
+}
+string[] AllowedImageExtensions = [".jpg", ".jpeg", ".png", ".webp"];
+const long MaxImageBytes = 5 * 1024 * 1024;
+
+app.MapGet("/api/auth/csrf", (IAntiforgery antiforgery, HttpContext context) =>
+{
+    var tokens = antiforgery.GetAndStoreTokens(context);
+    return Results.Ok(new { token = tokens.RequestToken });
+});
+app.MapGet("/api/auth/me", (HttpContext context) =>
+    Results.Ok(new { authenticated = IsAdmin(context), email = context.Session.GetString("AdminEmail") }));
+app.MapPost("/api/auth/login", async (LoginRequest request, HttpContext context, IConfiguration config,
+    IPasswordHasher<string> hasher, IAntiforgery antiforgery) =>
+{
+    await RequireCsrf(context, antiforgery);
+    var users = config.GetSection("AdminUsers").Get<List<AdminUser>>() ?? [];
+    var user = users.FirstOrDefault(x => string.Equals(x.Email, request.Email?.Trim(), StringComparison.OrdinalIgnoreCase));
+    if (user is null || string.IsNullOrWhiteSpace(user.PasswordHash))
+        return Results.Unauthorized();
+    var check = hasher.VerifyHashedPassword(user.Email, user.PasswordHash, request.Password ?? "");
+    if (check == PasswordVerificationResult.Failed) return Results.Unauthorized();
+    context.Session.Clear();
+    context.Session.SetString("AdminEmail", user.Email);
+    return Results.Ok(new { authenticated = true, email = user.Email });
+}).RequireRateLimiting("login");
+app.MapPost("/api/auth/logout", async (HttpContext context, IAntiforgery antiforgery) =>
+{
+    await RequireCsrf(context, antiforgery);
+    context.Session.Clear();
+    return Results.Ok(new { authenticated = false });
+});
+app.MapGet("/api/publications", async () =>
+{
+    var items = new List<Publication>();
+    foreach (var file in Directory.EnumerateFiles(publicationRoot, "publication.json", SearchOption.AllDirectories))
+    {
+        try
+        {
+            var item = JsonSerializer.Deserialize<Publication>(await File.ReadAllTextAsync(file), jsonOptions);
+            if (item is not null) items.Add(item);
+        }
+        catch (JsonException) { }
+    }
+    return Results.Ok(items.OrderBy(x => x.Order));
+});
+app.MapGet("/api/publications/{slug}/image", (string slug) =>
+{
+    var folder = Path.Combine(publicationRoot, SafeSlug(slug));
+    var itemPath = Path.Combine(folder, "publication.json");
+    if (!File.Exists(itemPath)) return Results.NotFound();
+    var item = JsonSerializer.Deserialize<Publication>(File.ReadAllText(itemPath), jsonOptions);
+    if (string.IsNullOrWhiteSpace(item?.ImageFile)) return Results.NotFound();
+    var imagePath = Path.Combine(folder, Path.GetFileName(item.ImageFile));
+    if (!File.Exists(imagePath)) return Results.NotFound();
+    return Results.File(imagePath);
+});
+app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, HttpContext context, IAntiforgery antiforgery) =>
+{
+    if (!IsAdmin(context)) return Results.Unauthorized();
+    await RequireCsrf(context, antiforgery);
+    var safeSlug = SafeSlug(slug);
+    var folder = Path.Combine(publicationRoot, safeSlug);
+    var metadataPath = Path.Combine(folder, "publication.json");
+    if (!File.Exists(metadataPath)) return Results.NotFound();
+    var current = JsonSerializer.Deserialize<Publication>(await File.ReadAllTextAsync(metadataPath), jsonOptions);
+    if (current is null) return Results.BadRequest();
+    var title = request.Form["title"].ToString().Trim();
+    var summary = request.Form["summary"].ToString().Trim();
+    if (title.Length is 0 or > 300 || summary.Length is 0 or > 10000)
+        return Results.BadRequest(new { message = "Title and summary are required and must be within the allowed length." });
+    current.Title = title;
+    current.Summary = summary;
+    var image = request.Form.Files.GetFile("image");
+    if (image is not null && image.Length > 0)
+    {
+        var ext = Path.GetExtension(image.FileName).ToLowerInvariant();
+        if (!AllowedImageExtensions.Contains(ext) || image.Length > MaxImageBytes)
+            return Results.BadRequest(new { message = "Image must be JPG, PNG or WebP and no larger than 5 MB." });
+        Directory.CreateDirectory(folder);
+        var imageName = "image" + ext;
+        await using var stream = File.Create(Path.Combine(folder, imageName));
+        await image.CopyToAsync(stream);
+        current.ImageFile = imageName;
+    }
+    Directory.CreateDirectory(folder);
+    await File.WriteAllTextAsync(metadataPath, JsonSerializer.Serialize(current, jsonOptions));
+    return Results.Ok(current);
+});
+app.Run();
+
+record LoginRequest(string? Email, string? Password);
+record AdminUser(string Email, string PasswordHash);
+record Publication
+{
+    public string Id { get; set; } = "";
+    public string Title { get; set; } = "";
+    public string Summary { get; set; } = "";
+    public string Url { get; set; } = "";
+    public int Order { get; set; }
+    public string? ImageFile { get; set; }
+    public string Image { get; set; } = "";
+    public string ImageAlt { get; set; } = "";
+}
