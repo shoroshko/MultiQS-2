@@ -63,7 +63,7 @@ const long MaxImageBytes = 5 * 1024 * 1024;
 app.MapGet("/api/auth/csrf", (IAntiforgery antiforgery, HttpContext context) =>
 {
     var tokens = antiforgery.GetAndStoreTokens(context);
-    return Results.Ok(new { token = tokens.RequestToken });
+    return (IResult)Results.Ok(new { token = tokens.RequestToken });
 });
 app.MapGet("/api/auth/me", (HttpContext context) =>
     Results.Ok(new { authenticated = IsAdmin(context), email = context.Session.GetString("AdminEmail") }));
@@ -74,18 +74,18 @@ app.MapPost("/api/auth/login", async (LoginRequest request, HttpContext context,
     var users = config.GetSection("AdminUsers").Get<List<AdminUser>>() ?? [];
     var user = users.FirstOrDefault(x => string.Equals(x.Email, request.Email?.Trim(), StringComparison.OrdinalIgnoreCase));
     if (user is null || string.IsNullOrWhiteSpace(user.PasswordHash))
-        return Results.Unauthorized();
+        return (IResult)Results.Unauthorized();
     var check = hasher.VerifyHashedPassword(user.Email, user.PasswordHash, request.Password ?? "");
-    if (check == PasswordVerificationResult.Failed) return Results.Unauthorized();
+    if (check == PasswordVerificationResult.Failed) return (IResult)Results.Unauthorized();
     context.Session.Clear();
     context.Session.SetString("AdminEmail", user.Email);
-    return Results.Ok(new { authenticated = true, email = user.Email });
+    return (IResult)Results.Ok(new { authenticated = true, email = user.Email });
 }).RequireRateLimiting("login");
 app.MapPost("/api/auth/logout", async (HttpContext context, IAntiforgery antiforgery) =>
 {
     await RequireCsrf(context, antiforgery);
     context.Session.Clear();
-    return Results.Ok(new { authenticated = false });
+    return (IResult)Results.Ok(new { authenticated = false });
 });
 app.MapGet("/api/publications", async () =>
 {
@@ -99,7 +99,7 @@ app.MapGet("/api/publications", async () =>
         }
         catch (JsonException) { }
     }
-    return Results.Ok(items.OrderBy(x => x.Order));
+    return (IResult)Results.Ok(items.OrderBy(x => x.Order));
 });
 app.MapGet("/api/publications/{slug}/image", (string slug) =>
 {
@@ -114,18 +114,18 @@ app.MapGet("/api/publications/{slug}/image", (string slug) =>
 });
 app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, HttpContext context, IAntiforgery antiforgery) =>
 {
-    if (!IsAdmin(context)) return Results.Unauthorized();
+    if (!IsAdmin(context)) return (IResult)Results.Unauthorized();
     await RequireCsrf(context, antiforgery);
     var safeSlug = SafeSlug(slug);
     var folder = Path.Combine(publicationRoot, safeSlug);
     var metadataPath = Path.Combine(folder, "publication.json");
-    if (!File.Exists(metadataPath)) return Results.NotFound();
+    if (!File.Exists(metadataPath)) return (IResult)Results.NotFound();
     var current = JsonSerializer.Deserialize<Publication>(await File.ReadAllTextAsync(metadataPath), jsonOptions);
-    if (current is null) return Results.BadRequest();
+    if (current is null) return (IResult)Results.BadRequest();
     var title = request.Form["title"].ToString().Trim();
     var summary = request.Form["summary"].ToString().Trim();
     if (title.Length is 0 or > 300 || summary.Length is 0 or > 10000)
-        return Results.BadRequest(new { message = "Title and summary are required and must be within the allowed length." });
+        return (IResult)Results.BadRequest(new { message = "Title and summary are required and must be within the allowed length." });
     current.Title = title;
     current.Summary = summary;
     var image = request.Form.Files.GetFile("image");
@@ -133,7 +133,7 @@ app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, 
     {
         var ext = Path.GetExtension(image.FileName).ToLowerInvariant();
         if (!AllowedImageExtensions.Contains(ext) || image.Length > MaxImageBytes)
-            return Results.BadRequest(new { message = "Image must be JPG, PNG or WebP and no larger than 5 MB." });
+            return (IResult)Results.BadRequest(new { message = "Image must be JPG, PNG or WebP and no larger than 5 MB." });
         await using (var probe = image.OpenReadStream())
         {
             var header = new byte[12];
@@ -145,7 +145,7 @@ app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, 
                 ".webp" => read >= 12 && System.Text.Encoding.ASCII.GetString(header, 0, 4) == "RIFF" && System.Text.Encoding.ASCII.GetString(header, 8, 4) == "WEBP",
                 _ => false
             };
-            if (!valid) return Results.BadRequest(new { message = "The uploaded file content does not match its image type." });
+            if (!valid) return (IResult)Results.BadRequest(new { message = "The uploaded file content does not match its image type." });
         }
         Directory.CreateDirectory(folder);
         var imageName = "image" + ext;
@@ -155,7 +155,7 @@ app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, 
     }
     Directory.CreateDirectory(folder);
     await File.WriteAllTextAsync(metadataPath, JsonSerializer.Serialize(current, jsonOptions));
-    return Results.Ok(current);
+    return (IResult)Results.Ok(current);
 });
 app.Run();
 
