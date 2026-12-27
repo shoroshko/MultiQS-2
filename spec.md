@@ -93,7 +93,7 @@ Items marked **[Proposed]** are the assistant's suggestions and were not explici
 ## 5. Admin editing and permissions
 
 - Login page at route **`/admin`**.
-- **Only one user, with one email address s.horoshko@gmail.com,** can log in and has edit permissions.
+- **Only 2 users, with  email addresses s.horoshko@gmail.com and dmitri.horoshko@gmail.com,** can log in and has edit permissions.
 - Authentication: the admin signs in with that email and a password.
   - The email and a password hash are kept in a server-side configuration file outside the public web root. The password is never stored in plain text.
   - There is no sign-up and no "forgot password" email. The password is changed by editing the config.
