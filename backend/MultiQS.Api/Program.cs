@@ -8,8 +8,12 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 
 var builder = WebApplication.CreateBuilder(args);
-var publicationRoot = builder.Configuration["Publications:Path"]
-    ?? Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "../../publications"));
+var configuredPublicationPath = builder.Configuration["Publications:Path"];
+var publicationRoot = string.IsNullOrWhiteSpace(configuredPublicationPath)
+    ? Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "../../publications"))
+    : Path.IsPathRooted(configuredPublicationPath)
+        ? configuredPublicationPath
+        : Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, configuredPublicationPath));
 Directory.CreateDirectory(publicationRoot);
 
 builder.Services.AddCors(options => options.AddPolicy("frontend", policy =>
