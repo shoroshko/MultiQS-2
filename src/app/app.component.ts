@@ -1,11 +1,89 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   templateUrl: './app.component.html'
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
+  private readonly http = inject(HttpClient);
+  isAdminPage = window.location.pathname.replace(/\/$/, '') === '/admin';
+  isLegalPage = window.location.pathname.replace(/\/$/, '') === '/legal';
+  isAdmin = false;
+  adminEmail = '';
+  loginEmail = '';
+  loginPassword = '';
+  loginError = '';
+  csrfToken = '';
+  cookieChoice: 'accepted' | 'declined' | null = (localStorage.getItem('multiqs-cookie-consent') as 'accepted' | 'declined' | null);
+  showCookieBanner = false;
+  readonly editing: Record<string, boolean> = {};
+  readonly editDrafts: Record<string, { title: string; summary: string; file: File | null }> = {};
+  apiError = '';
+  ngOnInit(): void {
+    this.showCookieBanner = this.cookieChoice === null && !this.isAdminPage && !this.isLegalPage;
+    this.loadPublications();
+    this.refreshAuth();
+  }
+  async loadPublications(): Promise<void> {
+    try {
+      const data = await firstValueFrom(this.http.get<any[]>('/api/publications'));
+      if (data?.length) this.publications = data.map(item => ({
+        ...item,
+        image: item.imageFile ? '/api/publications/' + item.id + '/image' : item.image,
+        imageAlt: item.imageAlt || item.title
+      }));
+    } catch { this.apiError = 'Publication service is unavailable. Showing the currently published articles.'; }
+  }
+  async getCsrf(): Promise<void> {
+    const result = await firstValueFrom(this.http.get<{token:string}>('/api/auth/csrf'));
+    this.csrfToken = result.token;
+  }
+  async refreshAuth(): Promise<void> {
+    try {
+      const result = await firstValueFrom(this.http.get<{authenticated:boolean;email:string}>('/api/auth/me'));
+      this.isAdmin = result.authenticated; this.adminEmail = result.email || '';
+      if (this.isAdmin) await this.getCsrf();
+    } catch { this.isAdmin = false; }
+  }
+  async login(): Promise<void> {
+    this.loginError = '';
+    try {
+      await this.getCsrf();
+      const result = await firstValueFrom(this.http.post<{email:string}>('/api/auth/login',
+        { email: this.loginEmail, password: this.loginPassword }, { headers: { 'X-CSRF-TOKEN': this.csrfToken } }));
+      this.isAdmin = true; this.adminEmail = result.email; this.loginPassword = '';
+      await this.getCsrf();
+    } catch { this.loginError = 'The email or password is incorrect, or the API is unavailable.'; }
+  }
+  async logout(): Promise<void> {
+    try { await firstValueFrom(this.http.post('/api/auth/logout', {}, { headers: { 'X-CSRF-TOKEN': this.csrfToken } })); }
+    finally { this.isAdmin = false; this.adminEmail = ''; window.location.href = '/'; }
+  }
+  beginEdit(publication: any): void {
+    this.editing[publication.id] = true;
+    this.editDrafts[publication.id] = { title: publication.title, summary: publication.summary, file: null };
+  }
+  setEditFile(id: string, event: Event): void {
+    const file = (event.target as HTMLInputElement).files?.[0] || null;
+    if (this.editDrafts[id]) this.editDrafts[id].file = file;
+  }
+  async savePublication(publication: any): Promise<void> {
+    const draft = this.editDrafts[publication.id]; if (!draft) return;
+    try {
+      const form = new FormData(); form.append('title', draft.title); form.append('summary', draft.summary);
+      if (draft.file) form.append('image', draft.file);
+      await firstValueFrom(this.http.put('/api/publications/' + publication.id, form, { headers: { 'X-CSRF-TOKEN': this.csrfToken } }));
+      await this.loadPublications(); this.editing[publication.id] = false;
+    } catch { this.apiError = 'Could not save this publication. Check the image format and size (maximum 5 MB).'; }
+  }
+  setConsent(choice: 'accepted' | 'declined'): void {
+    this.cookieChoice = choice; localStorage.setItem('multiqs-cookie-consent', choice); this.showCookieBanner = false;
+  }
+  openCookieSettings(): void { this.showCookieBanner = true; }
+
   menuOpen = false;
   activeCountry: string | null = null;
   readonly objectives = [
@@ -20,7 +98,7 @@ export class AppComponent {
     { acronym: 'FTMC', person: 'Vidmantas Gulbinas', role: 'Principal investigator', country: 'Lithuania', color: '#42C6A0', university: 'Center for Physical Sciences and Technology', url: 'https://www.ftmc.lt/en/', image: 'assets/images/Photo_Vidmantas_Gulbinas.jpg', logo: 'assets/images/Partner-logo-Lituania.svg' },
     { acronym: 'UOCHB', person: 'Petr Cigler', role: 'Principal investigator', country: 'Czechia', color: '#D986B1', university: 'Institute of Organic Chemistry and Biochemistry', url: 'https://www.uochb.cz/en', image: 'assets/images/Photo_Petr_Cigler.png', logo: 'assets/images/partner_logo_Czechia.svg' }
   ];
-  readonly publications = [
+  publications: any[] = [
     {
       title: 'Adv.Funct.Mater.36,e20907(2026).',
       image: '/assets/images/High-Pressure Nanodiamond Transformation Lab-1.png',
