@@ -5,5 +5,6 @@
   "url": "https://journals.aps.org/prresearch/abstract/10.1103/t48h-6hcf",
   "order": 3,
   "image": "/assets/images/Neon Quantum Localization Infographic-3.png",
-  "imageAlt": "Quantum metrology and single-molecule localization microscopy"
+  "imageAlt": "Quantum metrology and single-molecule localization microscopy",
+  "imageFile": "image.png"
 }
