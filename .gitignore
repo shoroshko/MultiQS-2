@@ -57,3 +57,9 @@ TestResult.xml
 nunit-*.xml
 .angular/
 node_modules/
+
+# .NET build outputs
+backend/**/bin/
+backend/**/obj/
+tools/**/bin/
+tools/**/obj/
