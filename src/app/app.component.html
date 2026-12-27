@@ -68,15 +68,17 @@
 
   <section class="section publications-section" id="publications">
     <h2><svg class="section-icon" viewBox="0 0 44 40" aria-hidden="true"><path d="M22 9c-6-4-12-4-18-2v25c6-2 12-2 18 2 6-4 12-4 18-2V7c-6-2-12-2-18 2Z"/><path d="M22 9v25M7 13c4-1 8 0 11 2M26 15c3-2 7-3 11-2"/></svg>Publications</h2>
-    <div class="publication-grid">
+    <div class="publication-list">
       @for (publication of publications; track publication.url) {
         <article class="publication-card">
-          <img [src]="publication.image" [alt]="'Illustration for ' + publication.title">
-          <div class="publication-content"><a [href]="publication.url" target="_blank" rel="noopener noreferrer">{{ publication.title }} ↗</a><p>{{ publication.summary }}</p></div>
+          <div class="publication-content">
+            <a [href]="publication.url" target="_blank" rel="noopener noreferrer">{{ publication.title }} ↗</a>
+            <p>{{ publication.summary }}</p>
+          </div>
+          <div class="publication-placeholder" aria-label="Image placeholder">Image placeholder</div>
         </article>
       }
     </div>
-    <button class="all-publications" type="button">View all publications (5) <span aria-hidden="true">→</span></button>
   </section>
 
   <section class="section contact-section" id="contact">
