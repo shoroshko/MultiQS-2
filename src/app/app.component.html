@@ -1,3 +1,31 @@
+@if (isAdminPage) {
+  <main class="standalone-page admin-page">
+    <a class="back-home" href="/">← Back to website</a><h1>MultiQS administration</h1>
+    @if (!isAdmin) {
+      <form class="admin-login" (submit)="$event.preventDefault(); login()">
+        <label for="admin-email">Email address</label>
+        <input id="admin-email" type="email" name="email" required autocomplete="username" [(ngModel)]="loginEmail">
+        <label for="admin-password">Password</label>
+        <input id="admin-password" type="password" name="password" required autocomplete="current-password" [(ngModel)]="loginPassword">
+        @if (loginError) { <p class="form-error" role="alert">{{ loginError }}</p> }
+        <button type="submit">Sign in</button>
+      </form>
+    } @else {
+      <p>Signed in as {{ adminEmail }} <button type="button" (click)="logout()">Log out</button></p>
+      <p>To edit a publication, return to the <a href="/#publications">Publications section</a>.</p>
+    }
+  </main>
+} @else if (isLegalPage) {
+  <main class="standalone-page legal-page">
+    <a class="back-home" href="/">← Back to website</a><h1>Legal notice and privacy</h1>
+    <h2>Legal notice</h2><p><strong>Responsible organisation:</strong> [University / project institution — details to be confirmed].</p>
+    <p><strong>Contact:</strong> [Official postal address and contact email to be provided by the university].</p>
+    <h2>Privacy information</h2><p>This website currently processes only information required to operate the public website and, when an authorised administrator signs in, to manage publication content. No visitor analytics are enabled.</p>
+    <h2>Cookies</h2><p>Strictly necessary cookies are used for administrator sessions and security protection. Your cookie preference is stored in this browser. No optional analytics cookies are currently used.</p>
+    <h2>Your rights</h2><p>Subject to applicable law, you may request access, rectification, erasure, restriction, portability or object to processing. Contact the responsible organisation using the details that will be supplied by the university.</p>
+    <p class="legal-placeholder">This is placeholder wording and must be reviewed and replaced with the university-approved legal notice and privacy text before production launch.</p>
+  </main>
+} @else {
 <a class="skip-link" href="#main">Skip to content</a>
 
 <header class="hero" id="top">
@@ -75,8 +103,23 @@
           <div class="publication-content">
             <a [href]="publication.url" target="_blank" rel="noopener noreferrer">{{ publication.title }} ↗</a>
             <p>{{ publication.summary }}</p>
+            @if (isAdmin) {
+              @if (!editing[publication.id]) {
+                <button class="edit-publication-button" type="button" (click)="beginEdit(publication)">Edit publication</button>
+              } @else {
+                <div class="publication-editor">
+                  <label [for]="'title-' + publication.id">Title</label>
+                  <input [id]="'title-' + publication.id" [value]="editDrafts[publication.id]?.title" (input)="editDrafts[publication.id].title = $any($event.target).value">
+                  <label [for]="'summary-' + publication.id">Summary</label>
+                  <textarea [id]="'summary-' + publication.id" rows="6" (input)="editDrafts[publication.id].summary = $any($event.target).value">{{ editDrafts[publication.id]?.summary }}</textarea>
+                  <label [for]="'image-' + publication.id">Image (JPG, PNG or WebP; max 5 MB)</label>
+                  <input [id]="'image-' + publication.id" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" (change)="setEditFile(publication.id, $event)">
+                  <button type="button" (click)="savePublication(publication)">Save changes</button>
+                  <button type="button" class="secondary-button" (click)="editing[publication.id] = false">Cancel</button>
+                </div>
+              }
+            }
           </div>
-          
         </article>
       }
     </div>
@@ -93,5 +136,13 @@
 </main>
 
 <footer class="site-footer">
-  <a href="/legal">Legal notice and privacy</a><span aria-hidden="true">|</span><button type="button">Cookie settings</button><span aria-hidden="true">|</span><a class="admin-link" href="/admin">♙ Admin</a>
+  <a href="/legal">Legal notice and privacy</a><span aria-hidden="true">|</span><button type="button" (click)="openCookieSettings()">Cookie settings</button><span aria-hidden="true">|</span><a class="admin-link" href="/admin">♙ Admin</a>
 </footer>
+@if (showCookieBanner) {
+  <section class="cookie-banner" role="dialog" aria-labelledby="cookie-title" aria-describedby="cookie-description">
+    <div><h2 id="cookie-title">Cookie preferences</h2><p id="cookie-description">We use strictly necessary cookies for administrator sessions and security. No analytics cookies are currently used. Read our <a href="/legal">Cookie and privacy policy</a>.</p></div>
+    <div class="cookie-actions"><button type="button" (click)="setConsent('accepted')">Accept</button><button type="button" class="secondary-button" (click)="setConsent('declined')">Decline</button></div>
+  </section>
+}
+@if (apiError) { <div class="api-notice" role="status">{{ apiError }}</div> }
+}
