@@ -71,7 +71,7 @@
     <div class="publication-list">
       @for (publication of publications; track publication.url) {
         <article class="publication-card">
-          <div class="publication-placeholder" aria-label="Image placeholder">Image placeholder</div>
+          <img class="publication-image" [src]="publication.image" [alt]="publication.imageAlt">
           <div class="publication-content">
             <a [href]="publication.url" target="_blank" rel="noopener noreferrer">{{ publication.title }} ↗</a>
             <p>{{ publication.summary }}</p>
