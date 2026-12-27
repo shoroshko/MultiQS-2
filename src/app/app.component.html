@@ -33,7 +33,13 @@
     </div>
     <div class="objective-grid">
       @for (objective of objectives; track objective.id) {
-        <article class="objective-card"><div class="objective-card-title"><span>◇</span><strong>{{ objective.id }}</strong></div><p>{{ objective.text }}</p></article>
+        <article class="objective-card">
+          <div class="objective-card-heading">
+            <img class="objective-card-icon" [src]="'/assets/images/objective-' + objective.id.toLowerCase() + '.png'" [alt]="objective.id + ' objective icon'">
+            <span class="objective-card-number">{{ objective.id }}</span>
+          </div>
+          <p>{{ objective.text }}</p>
+        </article>
       }
     </div>
   </section>
