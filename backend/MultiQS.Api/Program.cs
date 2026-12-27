@@ -19,7 +19,7 @@ builder.Services.AddCors(options => options.AddPolicy("frontend", policy =>
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(options =>
 {
-    options.Cookie.Name = "__Host-MultiQS.Admin";
+    options.Cookie.Name = "MultiQS.Admin";
     options.Cookie.HttpOnly = true;
     options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
         ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
@@ -29,7 +29,7 @@ builder.Services.AddSession(options =>
 builder.Services.AddAntiforgery(options =>
 {
     options.HeaderName = "X-CSRF-TOKEN";
-    options.Cookie.Name = "__Host-MultiQS.Csrf";
+    options.Cookie.Name = "MultiQS.Csrf";
     options.Cookie.HttpOnly = false;
     options.Cookie.SameSite = SameSiteMode.Strict;
     options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
