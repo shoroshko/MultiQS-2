@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
 })
 export class AppComponent {
   menuOpen = false;
+  activeCountry: string | null = null;
   readonly objectives = [
     { id: 'O1', text: 'Fabrication of monocrystalline diamond needle arrays on silicon substrates with tip sizes of 10–100 nm and inter-needle spacing of 200–1000 nm, incorporating SiV⁻ and NV⁻ centers at a defined distance (tens of nanometers) from each other to avoid their interaction.' },
     { id: 'O2', text: 'Development of a calibration technique for diamond needle arrays using optical super-resolved imaging (STORM-ODMR) of NV⁻/SiV⁻ properties (position, ZPL, spin resonance frequencies, photon rates).' },

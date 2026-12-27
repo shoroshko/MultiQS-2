@@ -49,14 +49,35 @@
     <h2><svg class="section-icon" viewBox="0 0 44 40" aria-hidden="true"><circle cx="22" cy="10" r="5"/><circle cx="9" cy="15" r="4"/><circle cx="35" cy="15" r="4"/><path d="M12 33v-3a10 10 0 0 1 20 0v3M1.5 32v-2a7.5 7.5 0 0 1 9-7.3M42.5 32v-2a7.5 7.5 0 0 0-9-7.3M17 7a5 5 0 0 1 10 0"/></svg>Partners</h2>
     <div class="partners-layout">
       <div class="map-panel">
-        <div class="map-placeholder" role="img" aria-label="Map of Europe highlighting Finland, Germany, Lithuania and Czechia">
-          <span class="map-country finland">Finland</span><span class="map-country lithuania">Lithuania</span><span class="map-country germany">Germany</span><span class="map-country czechia">Czechia</span>
-        </div>
+        <svg class="map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 600" role="group" aria-label="Map of Europe. Hover over a partner country to highlight its partner card.">
+          <rect class="map-sea" width="580" height="600"/>
+          <path class="country" d="M255.2 221 L269.5 272 L288.2 282.2 L311.3 268.6 L315.7 241.4 L338.8 207.4 L322.3 178.5 L324.5 156.4 L367.4 127.5 L396 107.1 L392.7 98.6 L358.6 57.8 L346.5 61.2 L302.5 98.6 L280.5 122.4 L266.2 153 L266.2 187 Z"/>
+          <path class="country" d="M187 221 L187 178.5 L220 144.5 L269.5 102 L313.5 54.4 L357.5 34 L407 17 L448.8 18.7 L448.8 34 L407 54.4 L390.5 68 L358.6 57.8 L346.5 61.2 L302.5 98.6 L280.5 122.4 L266.2 153 L266.2 187 L255.2 221 L225.5 229.5 Z"/>
+          <path class="country" d="M390.5 229.5 L401.5 214.2 L440 212.5 L434.5 241.4 L412.5 239.7 Z"/>
+          <path class="country" d="M363 258.4 L370.7 244.8 L400.4 239.7 L434.5 248.2 L442.2 268.6 L424.6 277.1 L413.6 270.3 L398.2 268.6 Z"/>
+          <path class="country" d="M221.1 280.5 L221.1 255 L247.5 243.1 L251.9 272 L268.4 277.1 L264 292.4 L242 292.4 Z"/>
+          <path class="country" d="M169.4 350.2 L195.8 317.9 L211.2 316.2 L209 357 Z"/>
+          <path class="country" d="M160.6 357 L169.4 350.2 L198 357 L202.4 382.5 L176 375.7 Z"/>
+          <path class="country" d="M80.3 401.2 L117.7 433.5 L112.2 486.2 L165 503.2 L214.5 479.4 L215.6 414.8 L222.2 391 L202.4 382.5 L176 375.7 L160.6 357 L149.6 370.6 L115.5 379.1 Z"/>
+          <path class="country" d="M209 476 L209 443.7 L242 433.5 L282.7 433.5 L267.3 457.3 L286 501.5 L335.5 540.6 L308 578 L303.6 544 L264 510 L247.5 484.5 L225.5 469.2 Z"/>
+          <path class="country" d="M198 436.9 L215.6 414.8 L242 418.2 L246.4 433.5 L224.4 442 Z"/>
+          <path class="country" d="M237.6 416.5 L275 416.5 L283.8 394.4 L321.2 394.4 L313.5 413.1 L291.5 433.5 L246.4 428.4 Z"/>
+          <path class="country" d="M321.2 394.4 L338.8 382.5 L380.6 389.3 L375.1 401.2 L330 411.4 Z"/>
+          <path class="country" d="M309.1 428.4 L313.5 413.1 L330 411.4 L375.1 401.2 L383.9 409.7 L363 438.6 L337.7 443.7 Z"/>
+          <path class="country" d="M387.2 346.8 L394.9 328.1 L390.5 307.7 L418 302.6 L424.6 277.1 L442.2 268.6 L470.8 280.5 L480.7 309.4 L462 340 L397.1 346.8 Z"/>
+          <path class="country" d="M380.6 389.3 L397.1 363.8 L387.2 346.8 L462 340 L495 334.9 L522.5 348.5 L550 377.4 L572 382.5 L550 423.3 L514.8 440.3 L484 436.9 L462 450.5 L456.5 433.5 L429 401.2 L418 402.9 L401.5 409.7 L383.9 409.7 L375.1 401.2 Z"/>
+          <path class="country" d="M434.5 248.2 L442.2 268.6 L470.8 280.5 L480.7 309.4 L495 334.9 L522.5 348.5 L572 382.5 L572 17 L484 37.4 L473 42.5 L456.5 51 L451 86.7 L463.1 107.1 L457.6 130.9 L478.5 154.7 L464.2 187 L440 195.5 L440 212.5 Z"/>
+          <path id="map-FI" class="country partner-country" [class.active]="activeCountry === 'Finland'" d="M376.2 197.2 L418 197.2 L440 195.5 L464.2 187 L478.5 154.7 L457.6 130.9 L463.1 107.1 L451 86.7 L456.5 51 L448.8 34 L429 34 L407 54.4 L390.5 68 L363 51 L358.6 57.8 L392.7 98.6 L396 107.1 L367.4 127.5 L367.4 153 L369.6 178.5 Z" tabindex="0" role="button" aria-label="Finland" (mouseenter)="activeCountry = 'Finland'" (mouseleave)="activeCountry = null" (focus)="activeCountry = 'Finland'" (blur)="activeCountry = null"><title>Finland</title></path>
+          <path id="map-DE" class="country partner-country" [class.active]="activeCountry === 'Germany'" d="M198 357 L198 314.5 L211.2 312.8 L225.5 289 L242 289 L253 304.3 L288.2 307.7 L293.7 331.5 L295.9 357 L265.1 368.9 L283.8 394.4 L275 416.5 L242 418.2 L215.6 414.8 L222.2 391 L202.4 382.5 Z" tabindex="0" role="button" aria-label="Germany" (mouseenter)="activeCountry = 'Germany'" (mouseleave)="activeCountry = null" (focus)="activeCountry = 'Germany'" (blur)="activeCountry = null"><title>Germany</title></path>
+          <path id="map-CZ" class="country partner-country" [class.active]="activeCountry === 'Czechia'" d="M265.1 368.9 L295.9 357 L314.6 370.6 L338.8 382.5 L321.2 394.4 L297 391 L283.8 394.4 Z" tabindex="0" role="button" aria-label="Czechia" (mouseenter)="activeCountry = 'Czechia'" (mouseleave)="activeCountry = null" (focus)="activeCountry = 'Czechia'" (blur)="activeCountry = null"><title>Czechia</title></path>
+          <path id="map-LT" class="country partner-country" [class.active]="activeCountry === 'Lithuania'" d="M363 272 L366.3 258.4 L398.2 268.6 L413.6 270.3 L424.6 277.1 L418 302.6 L390.5 307.7 L382.8 299.2 L381.7 287.3 L365.2 283.9 Z" tabindex="0" role="button" aria-label="Lithuania" (mouseenter)="activeCountry = 'Lithuania'" (mouseleave)="activeCountry = null" (focus)="activeCountry = 'Lithuania'" (blur)="activeCountry = null"><title>Lithuania</title></path>
+          <text class="map-label" x="418" y="132.6">Finland</text><text class="map-label" x="245.3" y="346.8">Germany</text><text class="map-label" x="301.4" y="380.8">Czechia</text><text class="map-label" x="394.9" y="289">Lithuania</text>
+        </svg>
         <ul class="map-alternative"><li>Finland</li><li>Germany</li><li>Lithuania</li><li>Czechia</li></ul>
       </div>
       <div class="partner-list">
         @for (partner of partners; track partner.acronym) {
-          <article class="partner-card">
+          <article class="partner-card" [class.active]="activeCountry === partner.country" (mouseenter)="activeCountry = partner.country" (mouseleave)="activeCountry = null" (focusin)="activeCountry = partner.country" (focusout)="activeCountry = null">
             <div class="partner-logo-wrap"><img [src]="partner.logo" [alt]="partner.university + ' logo'"></div>
             <div class="partner-details"><a [href]="partner.url" target="_blank" rel="noopener noreferrer" class="partner-acronym">{{ partner.acronym }} ↗</a><strong>{{ partner.person }}</strong><span>{{ partner.role }}</span><span>{{ partner.country }}</span></div>
             <img class="partner-photo" [src]="partner.image" [alt]="partner.person">
