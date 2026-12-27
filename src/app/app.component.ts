@@ -19,7 +19,7 @@ export class AppComponent implements OnInit {
   loginPassword = '';
   loginError = '';
   csrfToken = '';
-  cookieChoice: 'accepted' | 'declined' | null = (localStorage.getItem('multiqs-cookie-consent') as 'accepted' | 'declined' | null);
+  cookieChoice: 'accepted' | 'declined' | null = this.readConsent();
   showCookieBanner = false;
   readonly editing: Record<string, boolean> = {};
   readonly editDrafts: Record<string, { title: string; summary: string; file: File | null }> = {};
@@ -81,8 +81,15 @@ export class AppComponent implements OnInit {
       await this.loadPublications(); this.editing[publication.id] = false;
     } catch { this.apiError = 'Could not save this publication. Check the image format and size (maximum 5 MB).'; }
   }
+  private readConsent(): 'accepted' | 'declined' | null {
+    const match = document.cookie.match(/(?:^|; )multiqs-consent=(accepted|declined)(?:;|$)/);
+    return match ? match[1] as 'accepted' | 'declined' : null;
+  }
   setConsent(choice: 'accepted' | 'declined'): void {
-    this.cookieChoice = choice; localStorage.setItem('multiqs-cookie-consent', choice); this.showCookieBanner = false;
+    this.cookieChoice = choice;
+    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+    document.cookie = 'multiqs-consent=' + choice + '; Max-Age=31536000; Path=/; SameSite=Lax' + secure;
+    this.showCookieBanner = false;
   }
   openCookieSettings(): void { this.showCookieBanner = true; }
 
