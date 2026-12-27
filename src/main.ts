@@ -1,6 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { AppComponent } from './app/app.component';
 import { provideHttpClient } from '@angular/common/http';
-import { provideForms } from '@angular/forms';
 
-bootstrapApplication(AppComponent, { providers: [provideHttpClient(), provideForms()] }).catch((error) => console.error(error));
+bootstrapApplication(AppComponent, { providers: [provideHttpClient()] }).catch((error) => console.error(error));
