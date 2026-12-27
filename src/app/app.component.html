@@ -56,9 +56,8 @@
         @for (partner of partners; track partner.acronym) {
           <article class="partner-card" [style.--partner-color]="partner.color" [class.active]="activeCountry === partner.country" (mouseenter)="activeCountry = partner.country" (mouseleave)="activeCountry = null" (focusin)="activeCountry = partner.country" (focusout)="activeCountry = null">
             <div class="partner-logo-wrap"><img [src]="partner.logo" [alt]="partner.university + ' logo'"></div>
-            <div class="partner-details"><a [href]="partner.url" target="_blank" rel="noopener noreferrer" class="partner-acronym">{{ partner.acronym }} ↗</a><strong>{{ partner.person }}</strong><span>{{ partner.role }}</span><span>{{ partner.country }}</span></div>
             <img class="partner-photo" [src]="partner.image" [alt]="partner.person">
-            <div class="partner-funding"><span>Funding organisation</span><strong>Grant No. 000000</strong></div>
+            <div class="partner-details"><a [href]="partner.url" target="_blank" rel="noopener noreferrer" class="partner-acronym">{{ partner.acronym }} ↗</a><strong>{{ partner.person }}</strong><span>{{ partner.role }}</span><span>{{ partner.country }}</span></div>
           </article>
         }
       </div>
