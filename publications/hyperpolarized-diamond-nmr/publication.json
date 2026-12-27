@@ -1,0 +1,9 @@
+{
+  "id": "hyperpolarized-diamond-nmr",
+  "title": "Sci.Adv.11,sciadv.adq6836(2025).",
+  "summary": "Nuclear hyperpolarization is a known method to enhance the signal in nuclear magnetic resonance (NMR) by orders of magnitude. The present work addresses the 13C hyperpolarization in diamond micro- and nanoparticles, using the optically pumped nitrogen-vacancy center (NV) to polarize 13C spins at room temperature. Consequences of the small particle size are mitigated by using a combination of surface treatment improving the 13C relaxation (T1) time, as well as that of NV, and applying a technique for NV illumination based on a microphotonic structure. Adjustments to the dynamical nuclear polarization sequence (PulsePol) are performed, as well as slow sample rotation, to improve the NV-13C polarization transfer rate. The hyperpolarized 13C NMR signal is observed in particles of 2-micrometer and 100-nanometer median sizes, with enhancements over the thermal signal (at a 0.29-tesla magnetic field) of 1500 and 940, respectively. The present demonstration of room-temperature hyperpolarization anticipates the development of agents based on nanoparticles for sensitive magnetic resonance applications.",
+  "url": "https://www.science.org/doi/10.1126/sciadv.adq6836",
+  "order": 2,
+  "image": "/assets/images/Hyperpolarized Diamond Nanocrystal NMR-2.png",
+  "imageAlt": "NV-centre diamond nanocrystals and nuclear hyperpolarization for NMR"
+}
