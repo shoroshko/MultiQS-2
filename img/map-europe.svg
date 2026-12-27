@@ -1,0 +1,31 @@
+<svg class="map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 600" role="group" aria-label="Map of Europe with the partner countries Finland, Germany, Lithuania and Czechia highlighted" focusable="false">
+<rect class="map-sea" width="580" height="600" aria-hidden="true"/>
+<path id="map-PL" class="country" d="M288.2 307.7 L335.5 292.4 L349.8 299.2 L382.8 299.2 L390.5 307.7 L394.9 328.1 L387.2 346.8 L397.1 363.8 L380.6 389.3 L341.0 385.9 L338.8 382.5 L314.6 370.6 L295.9 357.0 L293.7 331.5 Z" aria-hidden="true"/>
+<path id="map-SE" class="country" d="M255.2 221.0 L269.5 272.0 L288.2 282.2 L311.3 268.6 L315.7 241.4 L338.8 207.4 L322.3 178.5 L324.5 156.4 L367.4 127.5 L396.0 107.1 L392.7 98.6 L358.6 57.8 L346.5 61.2 L302.5 98.6 L280.5 122.4 L266.2 153.0 L266.2 187.0 Z" aria-hidden="true"/>
+<path id="map-NO" class="country" d="M187.0 221.0 L187.0 178.5 L220.0 144.5 L269.5 102.0 L313.5 54.4 L357.5 34.0 L407.0 17.0 L448.8 18.7 L448.8 34.0 L407.0 54.4 L390.5 68.0 L358.6 57.8 L346.5 61.2 L302.5 98.6 L280.5 122.4 L266.2 153.0 L266.2 187.0 L255.2 221.0 L225.5 229.5 Z" aria-hidden="true"/>
+<path id="map-EE" class="country" d="M390.5 229.5 L401.5 214.2 L440.0 212.5 L434.5 241.4 L412.5 239.7 Z" aria-hidden="true"/>
+<path id="map-LV" class="country" d="M363.0 258.4 L370.7 244.8 L400.4 239.7 L434.5 248.2 L442.2 268.6 L424.6 277.1 L413.6 270.3 L398.2 268.6 L366.3 258.4 Z" aria-hidden="true"/>
+<path id="map-DK" class="country" d="M221.1 280.5 L221.1 255.0 L247.5 243.1 L251.9 272.0 L268.4 277.1 L264.0 292.4 L242.0 292.4 Z" aria-hidden="true"/>
+<path id="map-NL" class="country" d="M169.4 350.2 L195.8 317.9 L211.2 316.2 L209.0 357.0 Z" aria-hidden="true"/>
+<path id="map-BE" class="country" d="M160.6 357.0 L169.4 350.2 L198.0 357.0 L202.4 382.5 L176.0 375.7 Z" aria-hidden="true"/>
+<path id="map-FR" class="country" d="M80.3 401.2 L117.7 433.5 L112.2 486.2 L165.0 503.2 L214.5 479.4 L215.6 414.8 L222.2 391.0 L202.4 382.5 L176.0 375.7 L160.6 357.0 L149.6 370.6 L115.5 379.1 Z" aria-hidden="true"/>
+<path id="map-ES" class="country" d="M30.8 493.0 L112.2 486.2 L167.2 504.9 L134.2 564.4 L110.0 600.1 L66.0 612.0 L50.6 591.6 L27.5 566.1 L35.2 510.0 Z" aria-hidden="true"/>
+<path id="map-GB" class="country" d="M77.0 374.0 L148.5 353.6 L150.7 326.4 L126.5 306.0 L112.2 255.0 L110.0 244.8 L99.0 227.8 L77.0 227.8 L66.0 263.5 L77.0 289.0 L99.0 297.5 L82.5 317.9 L82.5 340.0 L99.0 350.2 Z" aria-hidden="true"/>
+<path id="map-IE" class="country" d="M22.0 345.1 L66.0 336.6 L66.0 302.6 L44.0 283.9 L22.0 306.0 Z" aria-hidden="true"/>
+<path id="map-IT" class="country" d="M209.0 476.0 L209.0 443.7 L242.0 433.5 L282.7 433.5 L267.3 457.3 L286.0 501.5 L335.5 540.6 L308.0 578.0 L303.6 544.0 L264.0 510.0 L247.5 484.5 L225.5 469.2 Z" aria-hidden="true"/>
+<path id="map-CH" class="country" d="M198.0 436.9 L215.6 414.8 L242.0 418.2 L246.4 433.5 L224.4 442.0 Z" aria-hidden="true"/>
+<path id="map-AT" class="country" d="M237.6 416.5 L275.0 416.5 L283.8 394.4 L321.2 394.4 L313.5 413.1 L291.5 433.5 L246.4 428.4 Z" aria-hidden="true"/>
+<path id="map-SK" class="country" d="M321.2 394.4 L338.8 382.5 L380.6 389.3 L375.1 401.2 L330.0 411.4 Z" aria-hidden="true"/>
+<path id="map-HU" class="country" d="M309.1 428.4 L313.5 413.1 L330.0 411.4 L375.1 401.2 L383.9 409.7 L363.0 438.6 L337.7 443.7 Z" aria-hidden="true"/>
+<path id="map-BY" class="country" d="M387.2 346.8 L394.9 328.1 L390.5 307.7 L418.0 302.6 L424.6 277.1 L442.2 268.6 L470.8 280.5 L480.7 309.4 L462.0 340.0 L397.1 346.8 Z" aria-hidden="true"/>
+<path id="map-UA" class="country" d="M380.6 389.3 L397.1 363.8 L387.2 346.8 L462.0 340.0 L495.0 334.9 L522.5 348.5 L550.0 377.4 L572.0 382.5 L550.0 423.3 L514.8 440.3 L484.0 436.9 L462.0 450.5 L456.5 433.5 L429.0 401.2 L418.0 402.9 L401.5 409.7 L383.9 409.7 L375.1 401.2 Z" aria-hidden="true"/>
+<path id="map-RU" class="country" d="M434.5 248.2 L442.2 268.6 L470.8 280.5 L480.7 309.4 L495.0 334.9 L522.5 348.5 L572.0 382.5 L572.0 17.0 L484.0 37.4 L473.0 42.5 L456.5 51.0 L451.0 86.7 L463.1 107.1 L457.6 130.9 L478.5 154.7 L464.2 187.0 L440.0 195.5 L440.0 212.5 Z" aria-hidden="true"/>
+<path id="map-FI" class="country highlight" d="M376.2 197.2 L418.0 197.2 L440.0 195.5 L464.2 187.0 L478.5 154.7 L457.6 130.9 L463.1 107.1 L451.0 86.7 L456.5 51.0 L448.8 34.0 L429.0 34.0 L407.0 54.4 L390.5 68.0 L363.0 51.0 L358.6 57.8 L392.7 98.6 L396.0 107.1 L367.4 127.5 L367.4 153.0 L369.6 178.5 Z" tabindex="0" role="button" aria-pressed="false" aria-label="Finland: highlight the partner"><title>Finland</title></path>
+<path id="map-DE" class="country highlight" d="M198.0 357.0 L198.0 314.5 L211.2 312.8 L225.5 289.0 L242.0 289.0 L253.0 304.3 L288.2 307.7 L293.7 331.5 L295.9 357.0 L265.1 368.9 L283.8 394.4 L275.0 416.5 L242.0 418.2 L215.6 414.8 L222.2 391.0 L202.4 382.5 Z" tabindex="0" role="button" aria-pressed="false" aria-label="Germany: highlight the partner"><title>Germany</title></path>
+<path id="map-CZ" class="country highlight" d="M265.1 368.9 L295.9 357.0 L314.6 370.6 L338.8 382.5 L321.2 394.4 L297.0 391.0 L283.8 394.4 Z" tabindex="0" role="button" aria-pressed="false" aria-label="Czechia: highlight the partner"><title>Czechia</title></path>
+<path id="map-LT" class="country highlight" d="M363.0 272.0 L366.3 258.4 L398.2 268.6 L413.6 270.3 L424.6 277.1 L418.0 302.6 L390.5 307.7 L382.8 299.2 L381.7 287.3 L365.2 283.9 Z" tabindex="0" role="button" aria-pressed="false" aria-label="Lithuania: highlight the partner"><title>Lithuania</title></path>
+<text class="map-label" x="418.0" y="132.6" text-anchor="middle" aria-hidden="true">Finland</text>
+<text class="map-label" x="245.3" y="346.8" text-anchor="middle" aria-hidden="true">Germany</text>
+<text class="map-label" x="301.4" y="380.8" text-anchor="middle" aria-hidden="true">Czechia</text>
+<text class="map-label" x="394.9" y="289.0" text-anchor="middle" aria-hidden="true">Lithuania</text>
+</svg>
