@@ -91,6 +91,20 @@ export class AppComponent implements OnInit {
   }
   openCookieSettings(): void { this.showCookieBanner = true; }
 
+  navigateToSection(event: Event, sectionId: string): void {
+    event.preventDefault();
+    this.menuOpen = false;
+
+    const section = document.getElementById(sectionId);
+    if (!section) return;
+
+    history.replaceState(null, '', '#' + sectionId);
+    section.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start'
+    });
+  }
+
   menuOpen = false;
   activeCountry: string | null = null;
   readonly objectives = [
