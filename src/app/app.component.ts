@@ -22,6 +22,10 @@ export class AppComponent implements OnInit {
   readonly editing: Record<string, boolean> = {};
   readonly editDrafts: Record<string, { title: string; summary: string; file: File | null }> = {};
   apiError = '';
+  showCreatePublication = false;
+  createPublicationError = '';
+  newPublication: { title: string; summary: string; url: string; file: File | null } =
+    { title: '', summary: '', url: '', file: null };
   ngOnInit(): void {
     this.showCookieBanner = this.cookieChoice === null && !this.isAdminPage && !this.isLegalPage;
     this.loadPublications();
@@ -78,6 +82,32 @@ export class AppComponent implements OnInit {
       await firstValueFrom(this.http.put('/api/publications/' + publication.id, form, { headers: { 'X-CSRF-TOKEN': this.csrfToken } }));
       await this.loadPublications(); this.editing[publication.id] = false;
     } catch { this.apiError = 'Could not save this publication. Check the image format and size (maximum 5 MB).'; }
+  }
+  setNewPublicationFile(event: Event): void {
+    this.newPublication.file = (event.target as HTMLInputElement).files?.[0] || null;
+  }
+  async createPublication(): Promise<void> {
+    this.createPublicationError = '';
+    const draft = this.newPublication;
+    if (!draft.file) {
+      this.createPublicationError = 'Please select a publication image.';
+      return;
+    }
+    const form = new FormData();
+    form.append('title', draft.title);
+    form.append('summary', draft.summary);
+    form.append('url', draft.url);
+    form.append('image', draft.file);
+    try {
+      await firstValueFrom(this.http.post('/api/publications', form, {
+        headers: { 'X-CSRF-TOKEN': this.csrfToken }
+      }));
+      this.newPublication = { title: '', summary: '', url: '', file: null };
+      this.showCreatePublication = false;
+      await this.loadPublications();
+    } catch (error: any) {
+      this.createPublicationError = error?.error?.message || 'Could not create the publication. Check the URL and image (JPG, PNG or WebP; maximum 5 MB).';
+    }
   }
   private readConsent(): 'accepted' | 'declined' | null {
     const match = document.cookie.match(/(?:^|; )multiqs-consent=(accepted|declined)(?:;|$)/);
