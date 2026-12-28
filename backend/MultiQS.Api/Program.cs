@@ -105,6 +105,79 @@ app.MapGet("/api/publications", async () =>
     }
     return (IResult)Results.Ok(items.OrderBy(x => x.Order));
 });
+app.MapPost("/api/publications", async (HttpRequest request, HttpContext context, IAntiforgery antiforgery) =>
+{
+    if (!IsAdmin(context)) return (IResult)Results.Unauthorized();
+    await RequireCsrf(context, antiforgery);
+
+    var title = request.Form["title"].ToString().Trim();
+    var summary = request.Form["summary"].ToString().Trim();
+    var url = request.Form["url"].ToString().Trim();
+    var image = request.Form.Files.GetFile("image");
+    if (title.Length is 0 or > 300 || summary.Length is 0 or > 10000 ||
+        !Uri.TryCreate(url, UriKind.Absolute, out var publicationUri) ||
+        (publicationUri.Scheme != Uri.UriSchemeHttps && publicationUri.Scheme != Uri.UriSchemeHttp) ||
+        image is null || image.Length == 0)
+        return (IResult)Results.BadRequest(new { message = "A valid title, summary, HTTP(S) URL and image are required." });
+
+    var ext = Path.GetExtension(image.FileName).ToLowerInvariant();
+    if (!AllowedImageExtensions.Contains(ext) || image.Length > MaxImageBytes)
+        return (IResult)Results.BadRequest(new { message = "Image must be JPG, PNG or WebP and no larger than 5 MB." });
+
+    await using (var probe = image.OpenReadStream())
+    {
+        var header = new byte[12];
+        var read = await probe.ReadAsync(header);
+        var valid = ext switch
+        {
+            ".jpg" or ".jpeg" => read >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            ".png" => read >= 8 && header.Take(8).SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }),
+            ".webp" => read >= 12 && System.Text.Encoding.ASCII.GetString(header, 0, 4) == "RIFF" && System.Text.Encoding.ASCII.GetString(header, 8, 4) == "WEBP",
+            _ => false
+        };
+        if (!valid) return (IResult)Results.BadRequest(new { message = "The uploaded file content does not match its image type." });
+    }
+
+    var slugBase = Regex.Replace(title.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
+    if (slugBase.Length == 0) slugBase = "publication";
+    if (slugBase.Length > 70) slugBase = slugBase[..70].TrimEnd('-');
+    var slug = slugBase;
+    var suffix = 2;
+    while (Directory.Exists(Path.Combine(publicationRoot, slug)))
+        slug = slugBase + "-" + suffix++;
+
+    var existingOrders = new List<int>();
+    foreach (var file in Directory.EnumerateFiles(publicationRoot, "publication.json", SearchOption.AllDirectories))
+    {
+        try
+        {
+            var existing = JsonSerializer.Deserialize<Publication>(await File.ReadAllTextAsync(file), jsonOptions);
+            if (existing is not null) existingOrders.Add(existing.Order);
+        }
+        catch (JsonException) { }
+    }
+
+    var folder = Path.Combine(publicationRoot, slug);
+    Directory.CreateDirectory(folder);
+    var imageName = "image" + ext;
+    await using (var stream = File.Create(Path.Combine(folder, imageName)))
+        await image.CopyToAsync(stream);
+
+    var publication = new Publication
+    {
+        Id = slug,
+        Title = title,
+        Summary = summary,
+        Url = publicationUri.ToString(),
+        Order = existingOrders.Count == 0 ? 1 : existingOrders.Max() + 1,
+        ImageFile = imageName,
+        ImageAlt = title
+    };
+    await File.WriteAllTextAsync(Path.Combine(folder, "publication.json"),
+        JsonSerializer.Serialize(publication, jsonOptions));
+    return (IResult)Results.Created("/api/publications/" + slug + "/image", publication);
+});
+
 app.MapGet("/api/publications/{slug}/image", (string slug) =>
 {
     var folder = Path.Combine(publicationRoot, SafeSlug(slug));
