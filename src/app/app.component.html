@@ -106,6 +106,8 @@
             <h3>New publication</h3>
             <label for="new-publication-title">Title</label>
             <input id="new-publication-title" name="title" required maxlength="300" [value]="newPublication.title" (input)="newPublication.title = $any($event.target).value">
+            <label for="new-publication-order">Display order (leave empty to add at the end)</label>
+            <input id="new-publication-order" name="order" type="number" min="1" step="1" placeholder="Automatic" [value]="newPublication.order ?? ''" (input)="newPublication.order = $any($event.target).value === '' ? null : +$any($event.target).value">
             <label for="new-publication-url">Publication link</label>
             <input id="new-publication-url" name="url" type="url" required placeholder="https://..." [value]="newPublication.url" (input)="newPublication.url = $any($event.target).value">
             <label for="new-publication-summary">Summary</label>
@@ -136,6 +138,8 @@
                 <div class="publication-editor">
                   <label [for]="'title-' + publication.id">Title</label>
                   <input [id]="'title-' + publication.id" [value]="editDrafts[publication.id]?.title" (input)="editDrafts[publication.id].title = $any($event.target).value">
+                  <label [for]="'order-' + publication.id">Display order</label>
+                  <input [id]="'order-' + publication.id" type="number" min="1" step="1" required [value]="editDrafts[publication.id]?.order" (input)="editDrafts[publication.id].order = +$any($event.target).value">
                   <label [for]="'summary-' + publication.id">Summary</label>
                   <textarea [id]="'summary-' + publication.id" rows="6" (input)="editDrafts[publication.id].summary = $any($event.target).value">{{ editDrafts[publication.id]?.summary }}</textarea>
                   <label [for]="'image-' + publication.id">Image (JPG, PNG or WebP; max 5 MB)</label>
