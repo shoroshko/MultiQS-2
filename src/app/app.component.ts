@@ -20,12 +20,12 @@ export class AppComponent implements OnInit {
   cookieChoice: 'accepted' | 'declined' | null = this.readConsent();
   showCookieBanner = false;
   readonly editing: Record<string, boolean> = {};
-  readonly editDrafts: Record<string, { title: string; summary: string; file: File | null }> = {};
+  readonly editDrafts: Record<string, { title: string; summary: string; order: number; file: File | null }> = {};
   apiError = '';
   showCreatePublication = false;
   createPublicationError = '';
-  newPublication: { title: string; summary: string; url: string; file: File | null } =
-    { title: '', summary: '', url: '', file: null };
+  newPublication: { title: string; summary: string; url: string; order: number | null; file: File | null } =
+    { title: '', summary: '', url: '', order: null, file: null };
   ngOnInit(): void {
     this.showCookieBanner = this.cookieChoice === null && !this.isAdminPage && !this.isLegalPage;
     this.loadPublications();
@@ -68,7 +68,7 @@ export class AppComponent implements OnInit {
   }
   beginEdit(publication: any): void {
     this.editing[publication.id] = true;
-    this.editDrafts[publication.id] = { title: publication.title, summary: publication.summary, file: null };
+    this.editDrafts[publication.id] = { title: publication.title, summary: publication.summary, order: publication.order ?? 1, file: null };
   }
   setEditFile(id: string, event: Event): void {
     const file = (event.target as HTMLInputElement).files?.[0] || null;
@@ -77,7 +77,7 @@ export class AppComponent implements OnInit {
   async savePublication(publication: any): Promise<void> {
     const draft = this.editDrafts[publication.id]; if (!draft) return;
     try {
-      const form = new FormData(); form.append('title', draft.title); form.append('summary', draft.summary);
+      const form = new FormData(); form.append('title', draft.title); form.append('summary', draft.summary); form.append('order', String(draft.order));
       if (draft.file) form.append('image', draft.file);
       await firstValueFrom(this.http.put('/api/publications/' + publication.id, form, { headers: { 'X-CSRF-TOKEN': this.csrfToken } }));
       await this.loadPublications(); this.editing[publication.id] = false;
@@ -116,12 +116,13 @@ export class AppComponent implements OnInit {
     form.append('title', draft.title);
     form.append('summary', draft.summary);
     form.append('url', draft.url);
+    if (draft.order !== null) form.append('order', String(draft.order));
     form.append('image', draft.file);
     try {
       await firstValueFrom(this.http.post('/api/publications', form, {
         headers: { 'X-CSRF-TOKEN': this.csrfToken }
       }));
-      this.newPublication = { title: '', summary: '', url: '', file: null };
+      this.newPublication = { title: '', summary: '', url: '', order: null, file: null };
       this.showCreatePublication = false;
       await this.loadPublications();
     } catch (error: any) {
