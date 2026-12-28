@@ -4,4 +4,16 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
+
+  <!-- Include the Angular production build in the ASP.NET Core publish output. -->
+  <ItemGroup>
+    <Content Include="..\..\dist\multiqs\browser\**\*"
+             Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)"
+             CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <Target Name="ValidateAngularBuildForPublish" BeforeTargets="PrepareForPublish">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\..\..\dist\multiqs\browser\index.html')"
+           Text="Angular production build not found. Run 'npm ci' and 'npm run build' from the repository root before dotnet publish." />
+  </Target>
 </Project>

@@ -54,6 +54,11 @@ app.UseCors("frontend");
 app.UseSession();
 app.UseRateLimiter();
 
+// Serve the Angular production build from wwwroot.
+// API endpoints below take precedence over the SPA fallback.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 var jsonOptions = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
 string SafeSlug(string slug) => Regex.IsMatch(slug, "^[a-z0-9-]{1,80}$") ? slug : throw new BadHttpRequestException("Invalid publication id.");
 bool IsAdmin(HttpContext context) => !string.IsNullOrWhiteSpace(context.Session.GetString("AdminEmail"));
@@ -262,6 +267,27 @@ app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, 
     Directory.CreateDirectory(folder);
     await File.WriteAllTextAsync(metadataPath, JsonSerializer.Serialize(current, jsonOptions));
     return (IResult)Results.Ok(current);
+});
+
+// Angular client-side routes (for example /admin and /legal) must resolve
+// to index.html. Unknown /api routes remain real 404 responses.
+app.MapFallback(async (HttpContext context) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    var indexPath = Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "index.html");
+    if (!File.Exists(indexPath))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    context.Response.ContentType = "text/html; charset=utf-8";
+    await context.Response.SendFileAsync(indexPath);
 });
 app.Run();
 
