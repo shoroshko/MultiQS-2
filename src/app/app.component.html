@@ -128,7 +128,10 @@
             <p>{{ publication.summary }}</p>
             @if (isAdmin) {
               @if (!editing[publication.id]) {
-                <button class="edit-publication-button" type="button" (click)="beginEdit(publication)">Edit publication</button>
+                <div class="publication-actions">
+                  <button class="edit-publication-button" type="button" (click)="beginEdit(publication)">Edit publication</button>
+                  <button class="delete-publication-button" type="button" (click)="deletePublication(publication)">Delete publication</button>
+                </div>
               } @else {
                 <div class="publication-editor">
                   <label [for]="'title-' + publication.id">Title</label>
