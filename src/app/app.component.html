@@ -96,6 +96,29 @@
 
   <section class="section publications-section" id="publications">
     <h2><svg class="section-icon" viewBox="0 0 44 40" aria-hidden="true"><path d="M22 9c-6-4-12-4-18-2v25c6-2 12-2 18 2 6-4 12-4 18-2V7c-6-2-12-2-18 2Z"/><path d="M22 9v25M7 13c4-1 8 0 11 2M26 15c3-2 7-3 11-2"/></svg>Publications</h2>
+    @if (isAdmin) {
+      <div class="publication-admin-actions">
+        <button class="edit-publication-button" type="button" (click)="showCreatePublication = !showCreatePublication">
+          {{ showCreatePublication ? 'Cancel' : '＋ Create new publication' }}
+        </button>
+        @if (showCreatePublication) {
+          <form class="publication-editor create-publication-form" (submit)="$event.preventDefault(); createPublication()">
+            <h3>New publication</h3>
+            <label for="new-publication-title">Title</label>
+            <input id="new-publication-title" name="title" required maxlength="300" [(value)]="newPublication.title" (input)="newPublication.title = $any($event.target).value">
+            <label for="new-publication-url">Publication link</label>
+            <input id="new-publication-url" name="url" type="url" required placeholder="https://..." [value]="newPublication.url" (input)="newPublication.url = $any($event.target).value">
+            <label for="new-publication-summary">Summary</label>
+            <textarea id="new-publication-summary" name="summary" rows="6" required maxlength="10000" [value]="newPublication.summary" (input)="newPublication.summary = $any($event.target).value"></textarea>
+            <label for="new-publication-image">Image (JPG, PNG or WebP; max 5 MB)</label>
+            <input id="new-publication-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required (change)="setNewPublicationFile($event)">
+            @if (createPublicationError) { <p class="form-error" role="alert">{{ createPublicationError }}</p> }
+            <button type="submit">Create publication</button>
+            <button type="button" class="secondary-button" (click)="showCreatePublication = false">Cancel</button>
+          </form>
+        }
+      </div>
+    }
     <div class="publication-list">
       @for (publication of publications; track publication.url) {
         <article class="publication-card">
