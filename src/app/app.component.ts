@@ -22,6 +22,67 @@ export class AppComponent implements OnInit {
   readonly editing: Record<string, boolean> = {};
   readonly editDrafts: Record<string, { title: string; summary: string; order: number; file: File | null }> = {};
   apiError = '';
+  draggedPublicationId: string | null = null;
+  isSavingPublicationOrder = false;
+
+  startPublicationDrag(publicationId: string, event: DragEvent): void {
+    if (!this.isAdmin || this.isSavingPublicationOrder) {
+      event.preventDefault();
+      return;
+    }
+    this.draggedPublicationId = publicationId;
+    if (event.dataTransfer) {
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', publicationId);
+    }
+  }
+
+  allowPublicationDrop(event: DragEvent): void {
+    if (this.isAdmin && this.draggedPublicationId && !this.isSavingPublicationOrder) {
+      event.preventDefault();
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+    }
+  }
+
+  endPublicationDrag(): void {
+    this.draggedPublicationId = null;
+  }
+
+  async dropPublication(targetId: string, event: DragEvent): Promise<void> {
+    event.preventDefault();
+    const sourceId = this.draggedPublicationId || event.dataTransfer?.getData('text/plain');
+    this.draggedPublicationId = null;
+    if (!this.isAdmin || !sourceId || sourceId === targetId || this.isSavingPublicationOrder) return;
+
+    const reordered = [...this.publications];
+    const fromIndex = reordered.findIndex(item => item.id === sourceId);
+    const toIndex = reordered.findIndex(item => item.id === targetId);
+    if (fromIndex < 0 || toIndex < 0) return;
+
+    const [moved] = reordered.splice(fromIndex, 1);
+    reordered.splice(toIndex, 0, moved);
+    this.publications = reordered;
+    this.isSavingPublicationOrder = true;
+
+    try {
+      for (let index = 0; index < reordered.length; index++) {
+        const publication = reordered[index];
+        const form = new FormData();
+        form.append('title', publication.title);
+        form.append('summary', publication.summary);
+        form.append('order', String(index + 1));
+        await firstValueFrom(this.http.put('/api/publications/' + encodeURIComponent(publication.id), form, {
+          headers: { 'X-CSRF-TOKEN': this.csrfToken }
+        }));
+        publication.order = index + 1;
+      }
+    } catch {
+      this.apiError = 'Could not save the new publication order. The previous order has been restored.';
+      await this.loadPublications();
+    } finally {
+      this.isSavingPublicationOrder = false;
+    }
+  }
   showCreatePublication = false;
   createPublicationError = '';
   newPublication: { title: string; summary: string; url: string; order: number | null; file: File | null } =
