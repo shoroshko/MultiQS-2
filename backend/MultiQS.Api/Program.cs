@@ -103,12 +103,16 @@ app.MapGet("/api/publications", async () =>
         }
         catch (JsonException) { }
     }
-    return (IResult)Results.Ok(items.OrderBy(x => x.Order));
+    return (IResult)Results.Ok(items.OrderBy(x => x.Order).ThenBy(x => x.Title));
 });
 app.MapPost("/api/publications", async (HttpRequest request, HttpContext context, IAntiforgery antiforgery) =>
 {
     if (!IsAdmin(context)) return (IResult)Results.Unauthorized();
     await RequireCsrf(context, antiforgery);
+
+    var requestedOrder = int.TryParse(request.Form["order"], out var parsedOrder) ? parsedOrder : 0;
+    if (requestedOrder < 0)
+        return (IResult)Results.BadRequest(new { message = "Order must be a positive number." });
 
     var title = request.Form["title"].ToString().Trim();
     var summary = request.Form["summary"].ToString().Trim();
@@ -169,7 +173,7 @@ app.MapPost("/api/publications", async (HttpRequest request, HttpContext context
         Title = title,
         Summary = summary,
         Url = publicationUri.ToString(),
-        Order = existingOrders.Count == 0 ? 1 : existingOrders.Max() + 1,
+        Order = requestedOrder > 0 ? requestedOrder : existingOrders.Count == 0 ? 1 : existingOrders.Max() + 1,
         ImageFile = imageName,
         ImageAlt = title
     };
@@ -218,6 +222,12 @@ app.MapPut("/api/publications/{slug}", async (string slug, HttpRequest request, 
     if (!File.Exists(metadataPath)) return (IResult)Results.NotFound();
     var current = JsonSerializer.Deserialize<Publication>(await File.ReadAllTextAsync(metadataPath), jsonOptions);
     if (current is null) return (IResult)Results.BadRequest();
+    if (request.Form.ContainsKey("order"))
+    {
+        if (!int.TryParse(request.Form["order"], out var order) || order < 1)
+            return (IResult)Results.BadRequest(new { message = "Order must be a positive whole number." });
+        current.Order = order;
+    }
     var title = request.Form["title"].ToString().Trim();
     var summary = request.Form["summary"].ToString().Trim();
     if (title.Length is 0 or > 300 || summary.Length is 0 or > 10000)
