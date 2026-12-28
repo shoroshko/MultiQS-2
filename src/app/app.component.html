@@ -105,7 +105,7 @@
           <form class="publication-editor create-publication-form" (submit)="$event.preventDefault(); createPublication()">
             <h3>New publication</h3>
             <label for="new-publication-title">Title</label>
-            <input id="new-publication-title" name="title" required maxlength="300" [(value)]="newPublication.title" (input)="newPublication.title = $any($event.target).value">
+            <input id="new-publication-title" name="title" required maxlength="300" [value]="newPublication.title" (input)="newPublication.title = $any($event.target).value">
             <label for="new-publication-url">Publication link</label>
             <input id="new-publication-url" name="url" type="url" required placeholder="https://..." [value]="newPublication.url" (input)="newPublication.url = $any($event.target).value">
             <label for="new-publication-summary">Summary</label>
