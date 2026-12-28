@@ -178,6 +178,25 @@ app.MapPost("/api/publications", async (HttpRequest request, HttpContext context
     return (IResult)Results.Created("/api/publications/" + slug + "/image", publication);
 });
 
+app.MapDelete("/api/publications/{slug}", async (string slug, HttpContext context, IAntiforgery antiforgery) =>
+{
+    if (!IsAdmin(context)) return (IResult)Results.Unauthorized();
+    await RequireCsrf(context, antiforgery);
+
+    var safeSlug = SafeSlug(slug);
+    var folder = Path.GetFullPath(Path.Combine(publicationRoot, safeSlug));
+    var root = Path.GetFullPath(publicationRoot) + Path.DirectorySeparatorChar;
+    if (!folder.StartsWith(root, StringComparison.OrdinalIgnoreCase))
+        return (IResult)Results.BadRequest(new { message = "Invalid publication id." });
+
+    var metadataPath = Path.Combine(folder, "publication.json");
+    if (!Directory.Exists(folder) || !File.Exists(metadataPath))
+        return (IResult)Results.NotFound();
+
+    Directory.Delete(folder, recursive: true);
+    return (IResult)Results.NoContent();
+});
+
 app.MapGet("/api/publications/{slug}/image", (string slug) =>
 {
     var folder = Path.Combine(publicationRoot, SafeSlug(slug));
