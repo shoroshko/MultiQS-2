@@ -12,3 +12,13 @@
 .delete-publication-button{border:1px solid #a32222;border-radius:22px;padding:10px 20px;background:#fff;color:#a32222;font:inherit;cursor:pointer;min-height:42px}
 .delete-publication-button:hover{background:#fff0f0}
 .delete-publication-button:focus-visible{outline:3px solid #f1bd45;outline-offset:3px}
+
+
+/* Admin publication drag-and-drop ordering */
+.publication-card.drop-target{transition:border-color .15s ease,box-shadow .15s ease}
+.publication-card.drop-target:has(.publication-drag-handle:active){border-color:#8f63df}
+.publication-drag-handle{display:inline-flex;align-items:center;justify-content:center;width:38px;min-height:38px;padding:0;border:1px solid #b9afd8;border-radius:8px;background:#fff;color:#5424b3;font-size:23px;line-height:1;cursor:grab;touch-action:none}
+.publication-drag-handle:active{cursor:grabbing;background:#eee9fb}
+.publication-drag-handle:focus-visible{outline:3px solid #f1bd45;outline-offset:3px}
+.publication-order-hint{align-self:center;color:#5a5d78;font-size:12px}
+.publication-card:has(.publication-drag-handle) .publication-content{min-width:0}
