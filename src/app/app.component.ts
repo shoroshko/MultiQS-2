@@ -34,7 +34,7 @@ export class AppComponent implements OnInit {
   async loadPublications(): Promise<void> {
     try {
       const data = await firstValueFrom(this.http.get<any[]>('/api/publications'));
-      if (data?.length) this.publications = data.map(item => ({
+      this.publications = (data ?? []).map(item => ({
         ...item,
         image: item.imageFile ? '/api/publications/' + item.id + '/image' : item.image,
         imageAlt: item.imageAlt || item.title
@@ -82,6 +82,25 @@ export class AppComponent implements OnInit {
       await firstValueFrom(this.http.put('/api/publications/' + publication.id, form, { headers: { 'X-CSRF-TOKEN': this.csrfToken } }));
       await this.loadPublications(); this.editing[publication.id] = false;
     } catch { this.apiError = 'Could not save this publication. Check the image format and size (maximum 5 MB).'; }
+  }
+  async deletePublication(publication: any): Promise<void> {
+    const confirmed = window.confirm(
+      'Delete "' + publication.title + '"? This will permanently remove the publication and its image.'
+    );
+    if (!confirmed) return;
+
+    try {
+      await firstValueFrom(this.http.delete('/api/publications/' + encodeURIComponent(publication.id), {
+        headers: { 'X-CSRF-TOKEN': this.csrfToken }
+      }));
+      delete this.editing[publication.id];
+      delete this.editDrafts[publication.id];
+      await this.loadPublications();
+    } catch (error: any) {
+      this.apiError = error?.status === 404
+        ? 'This publication no longer exists.'
+        : 'Could not delete the publication. Please try again.';
+    }
   }
   setNewPublicationFile(event: Event): void {
     this.newPublication.file = (event.target as HTMLInputElement).files?.[0] || null;
