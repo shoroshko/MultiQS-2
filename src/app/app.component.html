@@ -123,7 +123,7 @@
     }
     <div class="publication-list">
       @for (publication of publications; track publication.url) {
-        <article class="publication-card">
+        <article class="publication-card" [class.drop-target]="draggedPublicationId && draggedPublicationId !== publication.id" (dragover)="allowPublicationDrop($event)" (drop)="dropPublication(publication.id, $event)">
           <img class="publication-image" [src]="publication.image" [alt]="publication.imageAlt">
           <div class="publication-content">
             <a [href]="publication.url" target="_blank" rel="noopener noreferrer">{{ publication.title }} ↗</a>
@@ -131,6 +131,8 @@
             @if (isAdmin) {
               @if (!editing[publication.id]) {
                 <div class="publication-actions">
+                  <button class="publication-drag-handle" type="button" draggable="true" aria-label="Drag to change publication order" title="Drag to change order" (dragstart)="startPublicationDrag(publication.id, $event)" (dragend)="endPublicationDrag()">⠿</button>
+                  <span class="publication-order-hint">{{ isSavingPublicationOrder ? 'Saving order…' : 'Drag to reorder' }}</span>
                   <button class="edit-publication-button" type="button" (click)="beginEdit(publication)">Edit publication</button>
                   <button class="delete-publication-button" type="button" (click)="deletePublication(publication)">Delete publication</button>
                 </div>
