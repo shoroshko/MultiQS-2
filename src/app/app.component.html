@@ -35,10 +35,10 @@
 <nav class="main-nav" aria-label="Main navigation">
   <button class="menu-toggle" type="button" [attr.aria-expanded]="menuOpen" aria-controls="primary-menu" (click)="menuOpen = !menuOpen">☰ <span>Menu</span></button>
   <div id="primary-menu" class="nav-links" [class.open]="menuOpen">
-    <a href="#objectives" (click)="menuOpen = false">Objectives</a>
-    <a href="#partners" (click)="menuOpen = false">Partners</a>
-    <a href="#publications" (click)="menuOpen = false">Publications</a>
-    <a href="#contact" (click)="menuOpen = false">Contact information</a>
+    <a href="#objectives" (click)="navigateToSection($event, 'objectives')">Objectives</a>
+    <a href="#partners" (click)="navigateToSection($event, 'partners')">Partners</a>
+    <a href="#publications" (click)="navigateToSection($event, 'publications')">Publications</a>
+    <a href="#contact" (click)="navigateToSection($event, 'contact')">Contact information</a>
   </div>
 </nav>
 
